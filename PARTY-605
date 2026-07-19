@@ -1,0 +1,370 @@
+-- ==========================================================
+-- SCRIPT B-35 - PARTE 1 MODIFICADO (SIN DAÑO)
+-- ==========================================================
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local TEXTURA_ID = "rbxassetid://126086538462725"
+local TAMANO_ENTIDAD = Vector3.new(12, 12, 0.2)
+
+local currentRooms = workspace:FindFirstChild("CurrentRooms")
+if not currentRooms then
+    error("¡Error! No se encontró 'CurrentRooms'.")
+end
+
+local entidadPrevia = workspace:FindFirstChild("IA_Rush_B35")
+if entidadPrevia then entidadPrevia:Destroy() end
+
+local sala1 = currentRooms:FindFirstChild("0") or currentRooms:FindFirstChild("1")
+local puertaSpawn = sala1 and (sala1:FindFirstChild("Door") or sala1:FindFirstChild("DoorPlatform"))
+if puertaSpawn and puertaSpawn:IsA("Model") then
+    puertaSpawn = puertaSpawn.PrimaryPart or puertaSpawn:FindFirstChild("Door") or puertaSpawn:FindFirstChildOfClass("BasePart")
+end
+local posicionSpawn = puertaSpawn and puertaSpawn.CFrame or CFrame.new(0, 5, 0)
+
+local entidad = Instance.new("Part")
+entidad.Name = "IA_Rush_B35"
+entidad.Size = TAMANO_ENTIDAD
+entidad.Transparency = 1
+entidad.Anchored = true
+entidad.CanCollide = false
+entidad.CFrame = posicionSpawn * CFrame.new(0, 3, 0)
+entidad.Parent = workspace
+
+local decalFrente = Instance.new("Decal")
+decalFrente.Texture = TEXTURA_ID; decalFrente.Face = Enum.NormalId.Front; decalFrente.Parent = entidad
+local decalAtras = Instance.new("Decal")
+decalAtras.Texture = TEXTURA_ID; decalAtras.Face = Enum.NormalId.Back; decalAtras.Parent = entidad
+
+print("[PARTE 1] Núcleo cargado. Daño desactivado por completo.")
+
+local anguloGlitchY = 0
+local offsetGlitchVector = Vector3.new(0, 0, 0)
+
+_G.B35_Shared = {
+    Entidad = entidad,
+    Angulo = 0,
+    Offset = Vector3.new(0,0,0)
+}
+
+task.spawn(function()
+	while entidad and entidad.Parent do
+		task.wait(0.06)
+		if not entidad.Parent then break end; anguloGlitchY = -28
+		task.wait(0.1)
+		if not entidad.Parent then break end; anguloGlitchY = 42
+		task.wait(0.04)
+		if not entidad.Parent then break end; anguloGlitchY = -15
+		task.wait(0.09)
+		if not entidad.Parent then break end; anguloGlitchY = 35
+		task.wait(0.05)
+		if not entidad.Parent then break end; anguloGlitchY = -49
+		task.wait(0.12)
+		if not entidad.Parent then break end; anguloGlitchY = 22
+		task.wait(0.07)
+		if not entidad.Parent then break end; anguloGlitchY = -8
+        if _G.B35_Shared then _G.B35_Shared.Angulo = anguloGlitchY end
+	end
+end)
+
+task.spawn(function()
+	while task.wait(0.02) do
+		if not entidad or not entidad.Parent then break end
+		local offsetX = math.random(-2, 2)
+		local offsetY = math.random(-3, 3)
+		local offsetZ = math.random(-2, 3)
+		offsetGlitchVector = Vector3.new(offsetX, offsetY, offsetZ)
+		if _G.B35_Shared then _G.B35_Shared.Offset = offsetGlitchVector end
+	end
+end)
+-- ==========================================================
+-- SCRIPT B-35 - PARTE 2 ORIGINAL
+-- ==========================================================
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local localPlayer = Players.LocalPlayer
+local Camara = workspace.CurrentCamera
+
+for i = 1, 50 do
+    if _G.B35_Shared and _G.B35_Shared.Entidad then break end
+    task.wait(0.1)
+end
+
+local entidad = _G.B35_Shared and _G.B35_Shared.Entidad
+if not entidad then error("Error: No se enlazó la Parte 1.") end
+
+local function generarParticulasGlitchEnSala(sala)
+    if not sala or not entidad or not entidad.Parent then return end
+    local centroSala = sala:FindFirstChild("RoomStart") or sala:FindFirstChild("Floor") or sala:FindFirstChild("PrimaryPart")
+    if not centroSala or not centroSala:IsA("BasePart") then return end
+    
+    for i = 1, math.random(12, 18) do
+        local offsetAleatorio = Vector3.new(math.random(-25, 25), math.random(0, 10), math.random(-25, 25))
+        local contenedorParticulas = Instance.new("Part")
+        contenedorParticulas.Size = Vector3.new(1, 1, 1)
+        contenedorParticulas.Transparency = 1
+        contenedorParticulas.Anchored = true
+        contenedorParticulas.CanCollide = false
+        contenedorParticulas.Position = centroSala.Position + offsetAleatorio
+        contenedorParticulas.Parent = workspace
+        CollectionService:AddTag(contenedorParticulas, "BasuraEstela")
+        
+        local emisorCirculos = Instance.new("ParticleEmitter")
+        emisorCirculos.Texture = "rbxassetid://6079375253" 
+        emisorCirculos.Color = ColorSequence.new(Color3.fromRGB(0, 170, 255))
+        emisorCirculos.Size = NumberSequence.new({NumberKeypoint.new(0, 0.4), NumberKeypoint.new(1, 0)})
+        emisorCirculos.Rate = 350 
+        emisorCirculos.Speed = NumberRange.new(8, 25)
+        emisorCirculos.Lifetime = NumberRange.new(0.5, 1.2)
+        emisorCirculos.SpreadAngle = Vector2.new(360, 360)
+        emisorCirculos.Parent = contenedorParticulas
+        
+        local emisorCuadrados = Instance.new("ParticleEmitter")
+        emisorCuadrados.Texture = "rbxassetid://258129505" 
+        emisorCuadrados.Color = ColorSequence.new(Color3.fromRGB(0, 85, 255))
+        emisorCuadrados.Size = NumberSequence.new({NumberKeypoint.new(0, 0.5), NumberKeypoint.new(1, 0)})
+        emisorCuadrados.Rate = 350 
+        emisorCuadrados.Speed = NumberRange.new(8, 28)
+        emisorCuadrados.Lifetime = NumberRange.new(0.4, 1.1)
+        emisorCuadrados.SpreadAngle = Vector2.new(360, 360)
+        emisorCuadrados.Parent = contenedorParticulas
+        
+        task.delay(0.35, function()
+            if emisorCirculos then emisorCirculos.Enabled = false end
+            if emisorCuadrados then emisorCuadrados.Enabled = false end
+            task.wait(1.5)
+            if contenedorParticulas then contenedorParticulas:Destroy() end
+        end)
+    end
+end
+
+_G.B35_Shared.SoltarParticulas = generarParticulasGlitchEnSala
+
+local conexionTemblor = RunService.RenderStepped:Connect(function()
+    if not entidad or not entidad.Parent then return end
+    local personaje = localPlayer.Character
+    if personaje and personaje:FindFirstChild("HumanoidRootPart") then
+        local distancia = (entidad.Position - personaje.HumanoidRootPart.Position).Magnitude
+        if distancia < 150 then
+            local fuerzaEfectiva = math.clamp((150 - distancia) / 35, 0.2, 1.5)
+            
+            local offsetAleatorio = Vector3.new(
+                math.random(-50, 50) * 0.007 * fuerzaEfectiva,
+                math.random(-50, 50) * 0.007 * fuerzaEfectiva,
+                math.random(-50, 50) * 0.007 * fuerzaEfectiva
+            )
+            local anguloAleatorio = CFrame.Angles(
+                math.rad(math.random(-25, 25) * 0.015 * fuerzaEfectiva),
+                math.rad(math.random(-25, 25) * 0.015 * fuerzaEfectiva),
+                math.rad(math.random(-25, 25) * 0.015 * fuerzaEfectiva)
+            )
+            
+            Camara.CFrame = Camara:GetRenderCFrame() * CFrame.new(offsetAleatorio) * anguloAleatorio
+        end
+    end
+end)
+
+task.spawn(function()
+    while entidad and entidad.Parent do task.wait(0.2) end
+    if conexionTemblor then conexionTemblor:Disconnect() end
+end)
+-- ==========================================================
+-- SCRIPT B-35 - PARTE 3 MODIFICADO (1 PASADA + FIESTA ARCOÍRIS)
+-- ==========================================================
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local ContentProvider = game:GetService("ContentProvider") -- Para precargar
+local localPlayer = Players.LocalPlayer
+
+local VELOCIDAD_ULTRA = 430 
+local PASO_TIEMPO = 0.010 
+
+local AUDIO_ADVERTENCIA = "rbxassetid://12971875415"
+local AUDIO_LUCES = "rbxassetid://130563172782113"
+local AUDIO_MOVIMIENTO_A = "rbxassetid://12971875415"
+local AUDIO_MOVIMIENTO_B = "rbxassetid://13218762091"
+local MUSICA_FINAL = "rbxassetid://131099794866973"
+local ID_BAILE = "rbxassetid://74748070333443"
+
+local currentRooms = workspace:FindFirstChild("CurrentRooms")
+if not currentRooms then return end
+
+if not _G.B35_Shared or not _G.B35_Shared.Entidad then
+    error("Error: No se detectó el entorno físico.")
+end
+
+local entidad = _G.B35_Shared.Entidad
+
+local function parpadearLuces()
+    for _, sala in ipairs(currentRooms:GetChildren()) do
+        if tonumber(sala.Name) then
+            task.spawn(function()
+                for i = 1, 4 do
+                    for _, objeto in ipairs(sala:GetDescendants()) do
+                        if objeto:IsA("Light") or objeto:IsA("PointLight") or objeto:IsA("SpotLight") or objeto:IsA("SurfaceLight") then
+                            objeto.Enabled = not objeto.Enabled
+                        end
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end
+end
+
+local function romperLucesDeHabitaciones()
+    for _, sala in ipairs(currentRooms:GetChildren()) do
+        if tonumber(sala.Name) then
+            for _, objeto in ipairs(sala:GetDescendants()) do
+                if objeto:IsA("Light") or objeto:IsA("PointLight") or objeto:IsA("SpotLight") or objeto:IsA("SurfaceLight") then
+                    objeto.Enabled = false 
+                end
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    local pGui = localPlayer:WaitForChild("PlayerGui", 5)
+	local contenedorAudio = pGui or workspace.CurrentCamera
+
+	local sonidoAdvertencia1 = Instance.new("Sound")
+	sonidoAdvertencia1.SoundId = AUDIO_ADVERTENCIA; sonidoAdvertencia1.Volume = 3; sonidoAdvertencia1.Parent = contenedorAudio; sonidoAdvertencia1:Play()
+	
+    task.delay(1.5, function()
+        local sonidoAdvertencia2 = Instance.new("Sound")
+        sonidoAdvertencia2.SoundId = AUDIO_LUCES; sonidoAdvertencia2.Volume = 3; sonidoAdvertencia2.Parent = contenedorAudio; sonidoAdvertencia2:Play()
+        parpadearLuces()
+    end)
+
+	task.wait(3.5) 
+
+    local soundA = Instance.new("Sound")
+    soundA.SoundId = AUDIO_MOVIMIENTO_A; soundA.Volume = 3; soundA.Looped = true; soundA.Parent = contenedorAudio; soundA:Play()
+    
+    local soundB = Instance.new("Sound")
+    soundB.SoundId = AUDIO_MOVIMIENTO_B; soundB.Volume = 3; soundB.Looped = true; soundB.Parent = contenedorAudio; soundB:Play()
+
+    -- PASADA = 1 (Solo se ejecuta una vez de ida hacia el jugador)
+    local salas = {}
+    for _, obj in ipairs(currentRooms:GetChildren()) do
+        if tonumber(obj.Name) then table.insert(salas, obj) end
+    end
+    table.sort(salas, function(a, b) return tonumber(a.Name) < tonumber(b.Name) end)
+    
+    local function moverFisicamenteHacia(posicionDestino, esPuerta)
+        local destinoAjustado = posicionDestino
+        if not esPuerta then destinoAjustado = posicionDestino + Vector3.new(0, 3, 0) end
+        
+        while entidad and entidad.Parent do
+            local posicionActual = entidad.Position
+            local vectorDireccion = destinoAjustado - posicionActual
+            local distanciaRestante = vectorDireccion.Magnitude
+            local avancePorFotograma = VELOCIDAD_ULTRA * PASO_TIEMPO
+            
+            if distanciaRestante <= math.max(avancePorFotograma, 3.5) then break end
+            
+            local direccionNormalizada = vectorDireccion.Unit
+            local nuevaPosicion = posicionActual + (direccionNormalizada * avancePorFotograma)
+            
+            local anguloY = _G.B35_Shared and _G.B35_Shared.Angulo or 0
+            local offsetGlitch = _G.B35_Shared and _G.B35_Shared.Offset or Vector3.new(0,0,0)
+            
+            entidad.CFrame = CFrame.lookAt(nuevaPosicion, nuevaPosicion + direccionNormalizada) 
+                             * CFrame.Angles(0, math.rad(anguloY), 0) 
+                             * CFrame.new(offsetGlitch)
+            
+            task.wait(PASO_TIEMPO)
+        end
+    end
+
+    for _, sala in ipairs(salas) do
+        if not entidad or not entidad.Parent then break end
+        
+        if _G.B35_Shared and _G.B35_Shared.SoltarParticulas then
+            _G.B35_Shared.SoltarParticulas(sala)
+        end
+        
+        local rutaInterna = sala:FindFirstChild("Waypoints") or sala:FindFirstChild("Nodes") or sala:FindFirstChild("Path") or sala:FindFirstChild("Ruta")
+        local nodosExistentes = {}
+        
+        if rutaInterna then
+            for _, nodo in ipairs(rutaInterna:GetChildren()) do 
+                if nodo:IsA("BasePart") then table.insert(nodosExistentes, nodo) end 
+            end
+            table.sort(nodosExistentes, function(a, b)
+                return (entidad.Position - a.Position).Magnitude < (entidad.Position - b.Position).Magnitude
+            end)
+        end
+        
+        if #nodosExistentes > 0 then
+            for _, nodo in ipairs(nodosExistentes) do moverFisicamenteHacia(nodo.Position, false) end
+        else
+            local centroSala = sala:FindFirstChild("RoomStart") or sala:FindFirstChild("Floor") or sala:FindFirstChild("PrimaryPart")
+            if centroSala and centroSala:IsA("BasePart") then moverFisicamenteHacia(centroSala.Position, false) end
+        end
+    end
+
+    romperLucesDeHabitaciones()
+    soundA:Destroy(); soundB:Destroy()
+
+    -- === FASE FIESTA FINAL QUIETO ===
+    if entidad and entidad.Parent and localPlayer.Character then
+        local root = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+        local hum = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+        
+        if root and hum then
+            -- Se queda quieto frente al jugador mirándolo
+            entidad.CFrame = root.CFrame * CFrame.new(0, 0, -9) * CFrame.Angles(0, math.rad(180), 0)
+            
+            -- Crear Luz Arcoíris
+            local luzArcoiris = Instance.new("PointLight")
+            luzArcoiris.Range = 30
+            luzArcoiris.Brightness = 5
+            luzArcoiris.Parent = entidad
+            
+            local loopLuz = task.spawn(function()
+                local tick = 0
+                while entidad and entidad.Parent do
+                    tick = tick + 0.02
+                    luzArcoiris.Color = Color3.fromHSV(tick % 1, 1, 1)
+                    task.wait(0.02)
+                end
+            end)
+            
+            -- Instanciar música final
+            local musica = Instance.new("Sound")
+            musica.SoundId = MUSICA_FINAL
+            musica.Volume = 3
+            musica.Parent = contenedorAudio
+            
+            -- CORRECCIÓN: Esperar activamente a que el audio cargue antes de modificar propiedades de tiempo
+            if not musica.IsLoaded then
+                musica.Loaded:Wait()
+            end
+            
+            musica.TimePosition = 68 
+            musica:Play()
+            
+            -- Hace bailar al jugador
+            local anim = Instance.new("Animation")
+            anim.AnimationId = ID_BAILE
+            local track = hum:LoadAnimation(anim)
+            track:Play()
+            
+            -- Espera exacta hasta 1:36 (28 segundos)
+            task.wait(28) 
+            
+            -- Apagar todo
+            track:Stop()
+            musica:Stop()
+            musica:Destroy()
+            task.cancel(loopLuz)
+        end
+    end
+
+    if entidad then entidad:Destroy() end
+    _G.B35_Shared = nil
+    print("[SISTEMA] Rutina finalizada.")
+end)
